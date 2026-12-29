@@ -3,387 +3,90 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#090a0d">
+  <meta name="theme-color" content="#86cdf9">
   <link rel="icon" href="data:,">
-  <title>[BLACK MIDI] Tetris Block Arts</title>
-  <style>
-    * { box-sizing: border-box; }
-
-    :root {
-      --panel: rgba(10, 11, 15, 0.88);
-      --cyan: #70d9ff;
-    }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-      margin: 0;
-      overflow: hidden;
-      background: #090a0d;
-      color: #fff;
-      font-family: Arial, Helvetica, sans-serif;
-    }
-
-    body {
-      background:
-        radial-gradient(circle at 50% 100%, rgba(45, 62, 96, 0.22), transparent 38%),
-        linear-gradient(180deg, #0b0c10 0%, #08090c 100%);
-    }
-
-    canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .hud {
-      position: fixed;
-      z-index: 3;
-      top: 22px;
-      left: 24px;
-      width: min(520px, calc(100vw - 48px));
-      pointer-events: none;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
-    }
-
-    .title {
-      margin: 0 0 13px;
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: clamp(20px, 2.2vw, 32px);
-      line-height: 1;
-      letter-spacing: -1px;
-      font-weight: 800;
-    }
-
-    .title span {
-      color: var(--cyan);
-      text-shadow: 0 0 16px rgba(112, 217, 255, 0.45);
-    }
-
-    .controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      width: 248px;
-      height: 34px;
-      padding: 6px 9px 6px 12px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 7px;
-      background: var(--panel);
-      backdrop-filter: blur(8px);
-      pointer-events: auto;
-    }
-
-    .controls label {
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.8px;
-    }
-
-    #velocity {
-      width: 118px;
-      height: 4px;
-      margin: 0;
-      accent-color: #74dcff;
-      cursor: pointer;
-    }
-
-    #velocityValue {
-      min-width: 20px;
-      color: #74dcff;
-      font-size: 13px;
-      font-weight: 800;
-      text-align: right;
-    }
-
-    .nps {
-      position: fixed;
-      z-index: 3;
-      top: 24px;
-      right: 28px;
-      text-align: right;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
-      pointer-events: none;
-    }
-
-    .nps strong {
-      display: block;
-      font-size: clamp(24px, 3vw, 42px);
-      line-height: 0.9;
-      letter-spacing: -2px;
-    }
-
-    .nps span {
-      display: block;
-      margin-top: 7px;
-      color: rgba(255, 255, 255, 0.58);
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 2.4px;
-    }
-
-    .status {
-      position: fixed;
-      z-index: 3;
-      left: 50%;
-      bottom: 18px;
-      transform: translateX(-50%);
-      color: rgba(255, 255, 255, 0.32);
-      font-size: 10px;
-      letter-spacing: 1.8px;
-      pointer-events: none;
-    }
-
-    @media (max-width: 600px) {
-      .hud { top: 15px; left: 14px; }
-      .nps { top: 16px; right: 14px; }
-      .controls { width: 220px; }
-      #velocity { width: 92px; }
-    }
-  </style>
+  <title>Block Eating Simulator</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <canvas id="visualizer" aria-label="Animated black MIDI piano visualizer"></canvas>
+  <div id="game"></div>
+  <canvas id="effects"></canvas>
 
-  <div class="hud">
-    <h1 class="title"><span>[BLACK MIDI]</span> Tetris Block Arts</h1>
-    <div class="controls">
-      <label for="velocity">V</label>
-      <input id="velocity" type="range" min="1" max="15" value="8" aria-label="Velocity">
-      <output id="velocityValue" for="velocity">8</output>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon">◆</span>
+      <span>BLOCK EATING <b>SIMULATOR</b></span>
+    </div>
+    <div class="top-actions">
+      <button id="skyToggle" class="icon-button" title="Switch sky">☀</button>
+      <button id="musicToggle" class="icon-button" title="Music">♫</button>
+      <button id="menuButton" class="icon-button" title="Menu">☰</button>
+    </div>
+  </header>
+
+  <aside id="leaderboard" class="panel leaderboard">
+    <div class="panel-title"><span>LEADERBOARD</span><b>TOP 10</b></div>
+    <div id="leaderRows"></div>
+  </aside>
+
+  <aside class="panel stats">
+    <div class="stat-row"><span>SIZE</span><strong id="sizeValue">10</strong></div>
+    <div class="stat-row"><span>SPEED</span><strong id="speedValue">216</strong></div>
+    <div class="stat-row"><span>COINS</span><strong id="coinsValue">0</strong></div>
+  </aside>
+
+  <div class="player-card">
+    <div class="avatar">B</div>
+    <div>
+      <span id="playerSpeed">216 SPEED</span>
+      <strong>botplays</strong>
     </div>
   </div>
 
-  <div class="nps" aria-live="polite">
-    <strong id="npsValue">0.0</strong>
-    <span>NOTES / SEC</span>
+  <div class="bottom-left">
+    <div class="mode-chip"><span class="pulse"></span> AUTO FARM <b>ON</b></div>
   </div>
 
-  <div class="status">● LIVE VISUALIZER</div>
+  <div class="bottom-right">
+    <button id="rewardsButton" class="round-action" title="Daily rewards">🎁</button>
+  </div>
 
-  <script>
-    (() => {
-      const canvas = document.getElementById("visualizer");
-      const ctx = canvas.getContext("2d");
-      const velocityInput = document.getElementById("velocity");
-      const velocityValue = document.getElementById("velocityValue");
-      const npsValue = document.getElementById("npsValue");
+  <div id="crosshair"></div>
 
-      const palette = [
-        "#ff4d78", "#ff7b54", "#ffc44d", "#92df57",
-        "#43d5bd", "#54baff", "#7775ff", "#bc66ff",
-        "#ff66c8", "#ff9b50"
-      ];
+  <section id="dailyModal" class="modal" aria-hidden="true">
+    <div class="modal-card rewards-card">
+      <button class="modal-close" data-close="dailyModal">×</button>
+      <div class="modal-heading">
+        <div>
+          <span>DAILY REWARDS</span>
+          <h2>427 DAY STREAK</h2>
+        </div>
+        <div class="streak">DAY <b id="streakDay">1</b></div>
+      </div>
+      <div id="dailyGrid" class="daily-grid"></div>
+    </div>
+  </section>
 
-      let width = 0;
-      let height = 0;
-      let dpr = 1;
-      let keyboardTop = 0;
-      let keyboardHeight = 0;
-      let keyCount = 52;
-      let startNote = 21;
-      let notes = [];
-      let lastSpawn = performance.now();
-      let npsHistory = [];
-      let velocity = Number(velocityInput.value);
+  <section id="playtimeModal" class="modal" aria-hidden="true">
+    <div class="modal-card playtime-card">
+      <button class="modal-close" data-close="playtimeModal">×</button>
+      <div class="modal-heading">
+        <div><span>PLAYTIME REWARDS</span><h2 id="timePlayed">00:00:00</h2></div>
+      </div>
+      <div id="playtimeRows" class="playtime-rows"></div>
+    </div>
+  </section>
 
-      const blackPattern = new Set([1, 3, 6, 8, 10]);
-
-      function resize() {
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        width = window.innerWidth;
-        height = window.innerHeight;
-        canvas.width = Math.round(width * dpr);
-        canvas.height = Math.round(height * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-        keyCount = width < 700 ? 36 : 52;
-        startNote = width < 700 ? 36 : 21;
-        keyboardHeight = width < 600 ? 92 : 112;
-        keyboardTop = height - keyboardHeight - 18;
-      }
-
-      function isBlack(note) {
-        return blackPattern.has(note % 12);
-      }
-
-      function noteName(note) {
-        const names = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
-        return names[note % 12] + (Math.floor(note / 12) - 1);
-      }
-
-      function keyRect(index) {
-        const gap = 2;
-        const keyWidth = (width - 28 - gap * (keyCount - 1)) / keyCount;
-        return {
-          x: 14 + index * (keyWidth + gap),
-          y: keyboardTop,
-          w: keyWidth,
-          h: keyboardHeight
-        };
-      }
-
-      function spawnNote() {
-        const index = Math.floor(Math.random() * keyCount);
-        const note = startNote + index;
-        const k = keyRect(index);
-        const fallHeight = Math.max(55, Math.random() * (keyboardTop - 80));
-        notes.push({
-          note,
-          index,
-          x: k.x,
-          y: keyboardTop - fallHeight - Math.random() * 220,
-          w: k.w,
-          h: 22 + Math.random() * 34,
-          speed: 48 + velocity * 5 + Math.random() * 28,
-          color: palette[Math.floor(Math.random() * palette.length)],
-          shade: 0.7 + Math.random() * 0.3,
-          born: performance.now()
-        });
-      }
-
-      function drawGrid() {
-        ctx.clearRect(0, 0, width, height);
-
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.035)";
-        ctx.lineWidth = 1;
-        const spacing = width < 600 ? 38 : 54;
-        for (let x = 0; x < width; x += spacing) {
-          ctx.beginPath();
-          ctx.moveTo(x + 0.5, 0);
-          ctx.lineTo(x + 0.5, keyboardTop);
-          ctx.stroke();
-        }
-        for (let y = 20; y < keyboardTop; y += 46) {
-          ctx.beginPath();
-          ctx.moveTo(0, y + 0.5);
-          ctx.lineTo(width, y + 0.5);
-          ctx.stroke();
-        }
-      }
-
-      function drawGlowLine() {
-        ctx.save();
-        ctx.shadowBlur = 18;
-        ctx.shadowColor = "rgba(112, 217, 255, 0.38)";
-        ctx.fillStyle = "rgba(112, 217, 255, 0.13)";
-        ctx.fillRect(0, keyboardTop - 2, width, 2);
-        ctx.restore();
-      }
-
-      function hexToRgb(hex) {
-        const value = parseInt(hex.slice(1), 16);
-        return {
-          r: (value >> 16) & 255,
-          g: (value >> 8) & 255,
-          b: value & 255
-        };
-      }
-
-      function tint(hex, amount) {
-        const c = hexToRgb(hex);
-        const r = Math.round(c.r + (255 - c.r) * amount);
-        const g = Math.round(c.g + (255 - c.g) * amount);
-        const b = Math.round(c.b + (255 - c.b) * amount);
-        return `rgb(${r}, ${g}, ${b})`;
-      }
-
-      function shade(hex, amount) {
-        const c = hexToRgb(hex);
-        return `rgb(${Math.round(c.r * amount)}, ${Math.round(c.g * amount)}, ${Math.round(c.b * amount)})`;
-      }
-
-      function drawNote(note) {
-        const radius = Math.min(5, note.w * 0.12);
-        ctx.save();
-        ctx.shadowBlur = 12;
-        ctx.shadowColor = note.color;
-        ctx.fillStyle = tint(note.color, 0.08);
-        ctx.beginPath();
-        ctx.roundRect(note.x, note.y, note.w, note.h, radius);
-        ctx.fill();
-
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = shade(note.color, 0.72);
-        ctx.fillRect(note.x, note.y + note.h - 5, note.w, 5);
-        ctx.fillStyle = tint(note.color, 0.28);
-        ctx.fillRect(note.x, note.y, note.w, 3);
-
-        if (note.w > 19) {
-          ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
-          ctx.font = "bold 9px Arial";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(noteName(note.note), note.x + note.w / 2, note.y + note.h / 2);
-        }
-        ctx.restore();
-      }
-
-      function drawKeyboard() {
-        ctx.save();
-        ctx.fillStyle = "rgba(5, 6, 8, 0.96)";
-        ctx.fillRect(0, keyboardTop - 8, width, keyboardHeight + 26);
-
-        for (let i = 0; i < keyCount; i++) {
-          const note = startNote + i;
-          const k = keyRect(i);
-          ctx.fillStyle = isBlack(note) ? "#15171d" : "#e8e9ed";
-          ctx.strokeStyle = "rgba(0, 0, 0, 0.84)";
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.roundRect(k.x, k.y, k.w, k.h, [0, 0, 4, 4]);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = isBlack(note) ? "#8d929e" : "#717785";
-          ctx.font = "8px Arial";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "bottom";
-          if (!isBlack(note) && note % 12 === 0) {
-            ctx.fillText(noteName(note), k.x + k.w / 2, k.y + k.h - 7);
-          }
-        }
-        ctx.restore();
-      }
-
-      function update(now) {
-        const dt = Math.min((now - lastSpawn) / 1000, 0.05);
-        const interval = 1000 / (3 + velocity * 5.8);
-
-        if (now - lastSpawn >= interval) {
-          spawnNote();
-          npsHistory.push(now);
-          lastSpawn = now;
-        }
-
-        npsHistory = npsHistory.filter(time => now - time <= 1000);
-        npsValue.textContent = npsHistory.length.toFixed(1);
-
-        drawGrid();
-        drawGlowLine();
-
-        for (const note of notes) {
-          note.y += note.speed * dt;
-          drawNote(note);
-        }
-
-        notes = notes.filter(note => note.y < keyboardTop + note.h);
-        drawKeyboard();
-
-        requestAnimationFrame(update);
-      }
-
-      velocityInput.addEventListener("input", () => {
-        velocity = Number(velocityInput.value);
-        velocityValue.textContent = String(velocity);
-      });
-
-      window.addEventListener("resize", resize);
-      resize();
-      requestAnimationFrame(update);
-    })();
-  </script>
+  <section id="menuModal" class="modal" aria-hidden="true">
+    <div class="modal-card menu-card">
+      <button class="modal-close" data-close="menuModal">×</button>
+      <h2>BLOCK EATING SIMULATOR</h2>
+      <button id="openPlaytime" class="menu-row">⏱ <span>Playtime Rewards</span><b>›</b></button>
+      <button id="openDaily" class="menu-row">🎁 <span>Daily Rewards</span><b>427 DAYS</b></button>
+      <button id="openSky" class="menu-row">☀ <span>Sky</span><b id="skyName">BLUE SKY</b></button>
+      <button id="openMusic" class="menu-row">♫ <span>Music</span><b id="musicName">PICK 1</b></button>
+    </div>
+  </section>
 </body>
+<script type="module" src="script.js"></script>
 </html>
