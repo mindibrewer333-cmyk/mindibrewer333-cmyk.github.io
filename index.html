@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#8f7cff">
+  <title>mindibrewer333-cmyk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Fredoka+One&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #27233a;
+      --cream: #fffaf2;
+      --purple: #8f7cff;
+      --pink: #ff8fa3;
+      --yellow: #ffd76a;
+      --mint: #73d8c5;
+      --line: rgba(39, 35, 58, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Fredoka", sans-serif;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(255, 215, 106, 0.65) 0 8%, transparent 8.2%),
+        radial-gradient(circle at 88% 78%, rgba(115, 216, 197, 0.55) 0 10%, transparent 10.2%),
+        var(--cream);
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      z-index: -1;
+      width: 210px;
+      height: 210px;
+      border: 3px solid var(--line);
+      border-radius: 50%;
+    }
+
+    body::before { top: -120px; right: 12%; }
+    body::after { bottom: -150px; left: 8%; }
+
+    .shell {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    nav {
+      height: 88px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--line);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--ink);
+      text-decoration: none;
+      font-family: "Fredoka One", sans-serif;
+      font-size: 20px;
+      letter-spacing: 0.2px;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--ink);
+      border-radius: 50% 50% 44% 56%;
+      background: var(--yellow);
+      box-shadow: 4px 4px 0 var(--ink);
+      transform: rotate(-4deg);
+    }
+
+    .nav-links { display: flex; gap: 28px; }
+
+    .nav-links a {
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 600;
+      border-bottom: 2px solid transparent;
+    }
+
+    .nav-links a:hover { border-bottom-color: var(--pink); }
+
+    main {
+      min-height: calc(100vh - 88px);
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      align-items: center;
+      gap: 64px;
+      padding: 64px 0 76px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      margin: 0 0 18px;
+      padding: 8px 13px 7px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: var(--mint);
+      box-shadow: 3px 3px 0 var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      transform: rotate(-2deg);
+    }
+
+    h1 {
+      max-width: 720px;
+      margin: 0;
+      font-family: "Fredoka One", sans-serif;
+      font-size: clamp(60px, 8vw, 104px);
+      line-height: 0.92;
+      letter-spacing: -3px;
+    }
+
+    h1 span { color: var(--purple); }
+
+    .intro {
+      max-width: 610px;
+      margin: 28px 0 34px;
+      font-size: clamp(18px, 2vw, 23px);
+      line-height: 1.55;
+    }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 14px; }
+
+    .button {
+      min-height: 54px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 22px;
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      color: var(--ink);
+      background: var(--yellow);
+      box-shadow: 5px 5px 0 var(--ink);
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 150ms ease, box-shadow 150ms ease;
+    }
+
+    .button.secondary { background: white; }
+
+    .button:hover {
+      transform: translate(3px, 3px);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .art {
+      position: relative;
+      aspect-ratio: 1;
+      max-width: 440px;
+      justify-self: end;
+      width: 100%;
+    }
+
+    .blob {
+      position: absolute;
+      inset: 7%;
+      border: 3px solid var(--ink);
+      border-radius: 58% 42% 38% 62% / 42% 55% 45% 58%;
+      background: var(--purple);
+      box-shadow: 10px 12px 0 var(--ink);
+      transform: rotate(5deg);
+    }
+
+    .face {
+      position: absolute;
+      inset: 18%;
+      display: grid;
+      place-content: center;
+      border: 3px solid var(--ink);
+      border-radius: 50%;
+      background: var(--cream);
+      transform: rotate(-5deg);
+    }
+
+    .face span {
+      display: block;
+      font-family: "Fredoka One", sans-serif;
+      font-size: clamp(78px, 11vw, 132px);
+      line-height: 1;
+      text-align: center;
+      color: var(--pink);
+      text-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .spark {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      background: var(--yellow);
+      border: 3px solid var(--ink);
+      transform: rotate(45deg);
+    }
+
+    .spark.one { top: 2%; right: 8%; }
+    .spark.two { bottom: 8%; left: 1%; width: 18px; height: 18px; background: var(--pink); }
+
+    @media (max-width: 820px) {
+      .nav-links { display: none; }
+      main { grid-template-columns: 1fr; gap: 30px; padding-top: 46px; }
+      .art { max-width: 340px; justify-self: center; }
+      h1 { letter-spacing: -2px; }
+    }
+
+    @media (max-width: 480px) {
+      .shell { width: min(100% - 28px, 1120px); }
+      nav { height: 76px; }
+      main { min-height: calc(100vh - 76px); padding: 36px 0 54px; }
+      .brand { font-size: 17px; }
+      .brand-mark { width: 38px; height: 38px; }
+      .intro { margin: 22px 0 28px; }
+      .actions { align-items: stretch; }
+      .button { width: 100%; }
+      .art { max-width: 280px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav aria-label="Main navigation">
+      <a class="brand" href="#">
+        <span class="brand-mark">M</span>
+        <span>mindibrewer333</span>
+      </a>
+      <div class="nav-links">
+        <a href="#work">Work</a>
+        <a href="#about">About</a>
+        <a href="https://github.com/mindibrewer333-cmyk">GitHub</a>
+      </div>
+    </nav>
+
+    <main>
+      <section>
+        <p class="eyebrow">Hello, internet!</p>
+        <h1>Ideas with <span>color.</span></h1>
+        <p class="intro">Welcome to my little corner of the web—a playful place for experiments, projects, and whatever I’m brewing next.</p>
+        <div class="actions">
+          <a class="button" href="https://github.com/mindibrewer333-cmyk">View my GitHub</a>
+          <a class="button secondary" href="#about">Meet mindibrewer</a>
+        </div>
+      </section>
+
+      <div class="art" aria-label="Playful colorful illustration">
+        <div class="blob"></div>
+        <div class="face"><span>:)</span></div>
+        <div class="spark one"></div>
+        <div class="spark two"></div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
